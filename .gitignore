@@ -1,0 +1,32 @@
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Local publish and distribution output
+outputs/
+
+# Local .NET and NuGet cache folders
+.dotnet-cli-home/
+.nuget-packages/
+
+# Codex/local assistant metadata
+.agents/
+.codex/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Debug symbols and logs
+*.pdb
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+

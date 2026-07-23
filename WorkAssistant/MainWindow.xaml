@@ -1,0 +1,607 @@
+<Window x:Class="WorkAssistant.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WorkAssistant"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="TotmList"
+        Height="760"
+        MinHeight="520"
+        Width="980"
+        MinWidth="760"
+        Background="#EFE3BC"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="14"
+        FontWeight="SemiBold"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <SolidColorBrush x:Key="InkBrush" Color="#2A1711" />
+        <SolidColorBrush x:Key="PaperBrush" Color="#F2E5BF" />
+        <SolidColorBrush x:Key="LightPaperBrush" Color="#FBF1CF" />
+        <SolidColorBrush x:Key="WoodBrush" Color="#C99755" />
+        <SolidColorBrush x:Key="WoodDarkBrush" Color="#8E5D31" />
+        <SolidColorBrush x:Key="AccentRedBrush" Color="#B95745" />
+        <SolidColorBrush x:Key="AccentGreenBrush" Color="#6F8D2F" />
+        <SolidColorBrush x:Key="MutedInkBrush" Color="#4D3424" />
+
+        <x:Array x:Key="ProgressOptions" Type="{x:Type sys:String}">
+            <sys:String>Not Started</sys:String>
+            <sys:String>In Progress</sys:String>
+            <sys:String>Waiting DB</sys:String>
+            <sys:String>Blocked</sys:String>
+            <sys:String>Completed</sys:String>
+            <sys:String>Cancelled</sys:String>
+        </x:Array>
+
+        <x:Array x:Key="DueDateOptions" Type="{x:Type sys:String}">
+            <sys:String>Today</sys:String>
+            <sys:String>Tomorrow</sys:String>
+            <sys:String>Friday</sys:String>
+            <sys:String>No Due Date</sys:String>
+        </x:Array>
+
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource WoodBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="0"
+                                                  Direction="315"
+                                                  ShadowDepth="3"
+                                                  Color="#2A1711"
+                                                  Opacity="0.28" />
+                            </Border.Effect>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#D9AA62" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <TranslateTransform X="1" Y="2" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardFieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="FieldTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource LightPaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentRedBrush}" />
+                                <Setter TargetName="Border" Property="Background" Value="#FFF6D9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource LightPaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="IsEditable" Value="True" />
+            <Setter Property="IsTextSearchEnabled" Value="False" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E7C075" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="Background" Value="#E6C173" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#D05D45" />
+                                <Setter Property="Foreground" Value="#FFF3D1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Background" Value="#F7DE95" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <Style x:Key="PriorityIconStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Badge"
+                                Width="{TemplateBinding Width}"
+                                Height="{TemplateBinding Height}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource InkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="12"
+                                Opacity="0.58">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Badge" Property="Opacity" Value="1" />
+                                <Setter TargetName="Badge" Property="BorderThickness" Value="4" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Badge" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PriorityBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="8,0,8,0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Visibility" Value="{Binding Priority, Converter={local:PriorityVisibilityConverter}}" />
+            <Setter Property="Background" Value="{Binding Priority, Converter={local:PriorityBrushConverter}}" />
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="26" Height="26">
+                            <Ellipse x:Name="Circle"
+                                     Fill="#F7E6B5"
+                                     Stroke="{StaticResource InkBrush}"
+                                     StrokeThickness="3" />
+                            <TextBlock x:Name="Mark"
+                                       Text="✓"
+                                       FontFamily="Microsoft YaHei UI, Segoe UI"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentGreenBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Circle" Property="Fill" Value="#F2D074" />
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Circle" Property="Fill" Value="#FFF0BC" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="TaskCardTemplate" DataType="{x:Type local:TaskItem}">
+            <Border Background="#E8C77D"
+                    BorderBrush="{StaticResource InkBrush}"
+                    BorderThickness="3"
+                    CornerRadius="10"
+                    Padding="16"
+                    Margin="0,0,0,12"
+                    MouseLeftButtonDown="TaskCard_MouseLeftButtonDown">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="0"
+                                      Direction="315"
+                                      ShadowDepth="4"
+                                      Color="#3E281B"
+                                      Opacity="0.20" />
+                </Border.Effect>
+                <Border.ContextMenu>
+                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="Edit" Click="EditTask_Click" />
+                        <Separator />
+                        <MenuItem Header="Delete" Click="DeleteTask_Click" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <CheckBox Grid.Row="0"
+                              Grid.Column="0"
+                              Margin="0,3,12,0"
+                              VerticalAlignment="Top"
+                              IsChecked="{Binding IsCompleted, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ToolTip="Mark completed" />
+
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="2"
+                                Cursor="Hand"
+                                MouseLeftButtonUp="TaskTitle_MouseLeftButtonUp">
+                        <TextBlock Text="{Binding Title}"
+                                   FontWeight="Bold"
+                                   FontSize="16"
+                                   Foreground="{Binding Priority, Converter={local:PriorityTitleBrushConverter}}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SummaryLine}"
+                                   Foreground="{StaticResource MutedInkBrush}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Row="0"
+                            Grid.Column="1"
+                            Style="{StaticResource PriorityBadgeStyle}"
+                            ToolTip="{Binding Priority}">
+                        <TextBlock Text="{Binding Priority, Converter={local:PriorityTextConverter}}"
+                                   FontWeight="Bold"
+                                   FontSize="14"
+                                   Foreground="{StaticResource InkBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <Button Grid.Row="0"
+                            Grid.Column="3"
+                            Style="{StaticResource IconButtonStyle}"
+                            Content="{Binding IsExpanded, Converter={local:ExpandGlyphConverter}}"
+                            Click="ToggleTask_Click"
+                            ToolTip="Expand or collapse" />
+
+                    <Grid Grid.Row="1"
+                          Grid.Column="2"
+                          Grid.ColumnSpan="2"
+                          Margin="0,14,0,0"
+                          Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Title" />
+                            <TextBox Style="{StaticResource FieldTextBoxStyle}"
+                                     LostFocus="TaskTitleBox_LostFocus"
+                                     Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Source" />
+                            <TextBox Style="{StaticResource FieldTextBoxStyle}"
+                                     Text="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Progress" />
+                            <ComboBox Style="{StaticResource FieldComboBoxStyle}"
+                                      ItemsSource="{StaticResource ProgressOptions}"
+                                      Text="{Binding Progress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Priority" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="!"
+                                             ToolTip="High"
+                                             Background="#D65D43"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=High}" />
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="~"
+                                             ToolTip="Medium"
+                                             Background="#E3B84E"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=Medium}" />
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="✓"
+                                             ToolTip="Low"
+                                             Background="#83A94E"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=Low}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Due Date" />
+                            <ComboBox Style="{StaticResource FieldComboBoxStyle}"
+                                      ItemsSource="{StaticResource DueDateOptions}"
+                                      Text="{Binding DueDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Link" />
+                            <DockPanel LastChildFill="True">
+                                <Button DockPanel.Dock="Right"
+                                        Content="Open"
+                                        Margin="8,0,0,0"
+                                        Style="{StaticResource ActionButtonStyle}"
+                                        Click="OpenOneNote_Click"
+                                        IsEnabled="{Binding HasOneNoteLink}" />
+                                <TextBox Style="{StaticResource FieldTextBoxStyle}"
+                                         Text="{Binding OneNoteLink, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Created" />
+                            <TextBlock Text="{Binding CreatedDisplay}" Foreground="{StaticResource MutedInkBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Style="{StaticResource CardFieldLabelStyle}" Text="Updated" />
+                            <TextBlock Text="{Binding UpdatedDisplay}" Foreground="{StaticResource MutedInkBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Edit" Style="{StaticResource ActionButtonStyle}" Margin="0,0,8,0" Click="EditTask_Click" />
+                            <Button Content="Delete" Style="{StaticResource ActionButtonStyle}" Click="DeleteTask_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel Margin="26">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Grid.Column="0"
+                       Text="TotmList"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource InkBrush}"
+                       VerticalAlignment="Center">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="0"
+                                      Direction="315"
+                                      ShadowDepth="2"
+                                      Color="#A46B35"
+                                      Opacity="0.28" />
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource ToolbarButtonStyle}" Click="NewTask_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#FFF0BC"
+                                BorderBrush="{StaticResource InkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="8"
+                                Padding="5,1"
+                                Margin="0,0,7,0">
+                            <TextBlock Text="^_^"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       FontWeight="Bold" />
+                        </Border>
+                        <TextBlock Text="+ New Task" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarButtonStyle}" Click="ExpandAll_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#D8E7A1"
+                                BorderBrush="{StaticResource InkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="8"
+                                Padding="5,1"
+                                Margin="0,0,7,0">
+                            <TextBlock Text="v_v"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       FontWeight="Bold" />
+                        </Border>
+                        <TextBlock Text="Expand" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarButtonStyle}" Click="CollapseAll_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#E9B4A0"
+                                BorderBrush="{StaticResource InkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="8"
+                                Padding="5,1"
+                                Margin="0,0,7,0">
+                            <TextBlock Text="-_-"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       FontWeight="Bold" />
+                        </Border>
+                        <TextBlock Text="Collapse" />
+                    </StackPanel>
+                </Button>
+                <ToggleButton x:Name="AlwaysOnTopToggle"
+                              Content="Pin"
+                              Style="{StaticResource TopToggleStyle}"
+                              Checked="AlwaysOnTop_Changed"
+                              Unchecked="AlwaysOnTop_Changed" />
+            </StackPanel>
+
+            <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,18,0,0">
+                <TextBox x:Name="SearchBox"
+                         Height="38"
+                         Style="{StaticResource FieldTextBoxStyle}"
+                         TextChanged="SearchBox_TextChanged"
+                         ToolTip="Search title, source, progress, and link" />
+                <TextBlock Text="Search..."
+                           Margin="13,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="#8B6A43"
+                           IsHitTestVisible="False"
+                           Visibility="{Binding ElementName=SearchBox, Path=Text.Length, Converter={local:ZeroToVisibilityConverter}}" />
+            </Grid>
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock Text="Active Tasks"
+                               FontWeight="Bold"
+                               FontSize="17"
+                               Foreground="{StaticResource InkBrush}"
+                               DockPanel.Dock="Left" />
+                    <TextBlock Text="{Binding ActiveCountText}"
+                               Foreground="{StaticResource MutedInkBrush}"
+                               HorizontalAlignment="Right" />
+                </DockPanel>
+
+                <TextBlock Text="No active tasks"
+                           Foreground="{StaticResource MutedInkBrush}"
+                           Margin="0,8,0,18"
+                           Visibility="{Binding HasNoActiveTasks, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <ItemsControl ItemsSource="{Binding ActiveTasks}"
+                              ItemTemplate="{StaticResource TaskCardTemplate}" />
+
+                <Border BorderBrush="{StaticResource InkBrush}" BorderThickness="0,3,0,0" Margin="0,14,0,14" Opacity="0.55" />
+
+                <Button Background="Transparent"
+                        BorderBrush="Transparent"
+                        Padding="0"
+                        HorizontalContentAlignment="Stretch"
+                        Click="ToggleCompletedSection_Click">
+                    <DockPanel>
+                        <TextBlock Text="{Binding CompletedHeaderText}"
+                                   FontWeight="Bold"
+                                   FontSize="17"
+                                   Foreground="{StaticResource InkBrush}"
+                                   DockPanel.Dock="Left" />
+                        <TextBlock Text="{Binding IsCompletedSectionExpanded, Converter={local:ExpandGlyphConverter}}"
+                                   Foreground="{StaticResource InkBrush}"
+                                   HorizontalAlignment="Right" />
+                    </DockPanel>
+                </Button>
+
+                <ItemsControl ItemsSource="{Binding CompletedTasks}"
+                              ItemTemplate="{StaticResource TaskCardTemplate}"
+                              Margin="0,12,0,0"
+                              Visibility="{Binding IsCompletedSectionExpanded, Converter={StaticResource BoolToVisibilityConverter}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

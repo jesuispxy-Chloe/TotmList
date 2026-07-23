@@ -1,0 +1,302 @@
+<Window x:Class="WorkAssistant.TaskEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WorkAssistant"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="TotmList"
+        Height="540"
+        Width="620"
+        MinHeight="520"
+        MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#EFE3BC"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="14"
+        FontWeight="SemiBold">
+    <Window.Resources>
+        <SolidColorBrush x:Key="InkBrush" Color="#2A1711" />
+        <SolidColorBrush x:Key="PaperBrush" Color="#F2E5BF" />
+        <SolidColorBrush x:Key="LightPaperBrush" Color="#FBF1CF" />
+        <SolidColorBrush x:Key="WoodBrush" Color="#C99755" />
+        <SolidColorBrush x:Key="AccentRedBrush" Color="#B95745" />
+        <SolidColorBrush x:Key="AccentGreenBrush" Color="#6F8D2F" />
+        <SolidColorBrush x:Key="MutedInkBrush" Color="#4D3424" />
+
+        <x:Array x:Key="ProgressOptions" Type="{x:Type sys:String}">
+            <sys:String>Not Started</sys:String>
+            <sys:String>In Progress</sys:String>
+            <sys:String>Waiting DB</sys:String>
+            <sys:String>Blocked</sys:String>
+            <sys:String>Completed</sys:String>
+            <sys:String>Cancelled</sys:String>
+        </x:Array>
+        <x:Array x:Key="DueDateOptions" Type="{x:Type sys:String}">
+            <sys:String>Today</sys:String>
+            <sys:String>Tomorrow</sys:String>
+            <sys:String>Friday</sys:String>
+            <sys:String>No Due Date</sys:String>
+        </x:Array>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedInkBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource LightPaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="11,8" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentRedBrush}" />
+                                <Setter TargetName="Border" Property="Background" Value="#FFF6D9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ComboStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource LightPaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="IsEditable" Value="True" />
+            <Setter Property="IsTextSearchEnabled" Value="False" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="DialogButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="96" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{StaticResource WoodBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="0"
+                                                  Direction="315"
+                                                  ShadowDepth="3"
+                                                  Color="#2A1711"
+                                                  Opacity="0.25" />
+                            </Border.Effect>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <TranslateTransform X="1" Y="2" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PriorityIconStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Badge"
+                                Width="{TemplateBinding Width}"
+                                Height="{TemplateBinding Height}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource InkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="13"
+                                Opacity="0.58">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Badge" Property="Opacity" Value="1" />
+                                <Setter TargetName="Badge" Property="BorderThickness" Value="4" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Badge" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F5E9C2" Offset="0" />
+                <GradientStop Color="#EBD8A5" Offset="0.55" />
+                <GradientStop Color="#F2E4BA" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Border Margin="18"
+                Padding="22"
+                Background="#E8C77D"
+                BorderBrush="{StaticResource InkBrush}"
+                BorderThickness="3"
+                CornerRadius="12">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="0"
+                                  Direction="315"
+                                  ShadowDepth="5"
+                                  Color="#3E281B"
+                                  Opacity="0.22" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,20">
+                    <Border Width="4"
+                            Height="30"
+                            CornerRadius="2"
+                            Background="{StaticResource AccentRedBrush}"
+                            Margin="0,1,12,0"
+                            DockPanel.Dock="Left" />
+                    <TextBlock x:Name="HeadingText"
+                               Text="New Task"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource InkBrush}"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="0,0,4,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,16">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Title" />
+                            <TextBox x:Name="TitleBox"
+                                     Style="{StaticResource InputStyle}"
+                                     Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Source" />
+                            <TextBox Style="{StaticResource InputStyle}"
+                                     Text="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Progress" />
+                            <ComboBox Style="{StaticResource ComboStyle}"
+                                      ItemsSource="{StaticResource ProgressOptions}"
+                                      Text="{Binding Progress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Priority" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="!"
+                                             ToolTip="High"
+                                             Background="#D65D43"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=High}" />
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="~"
+                                             ToolTip="Medium"
+                                             Background="#E3B84E"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=Medium}" />
+                                <RadioButton Style="{StaticResource PriorityIconStyle}"
+                                             Content="✓"
+                                             ToolTip="Low"
+                                             Background="#83A94E"
+                                             IsChecked="{Binding Priority, Mode=TwoWay, Converter={local:PriorityCheckedConverter}, ConverterParameter=Low}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Due Date" />
+                            <ComboBox Style="{StaticResource ComboStyle}"
+                                      ItemsSource="{StaticResource DueDateOptions}"
+                                      Text="{Binding DueDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Margin="0,0,0,4">
+                            <TextBlock Style="{StaticResource LabelStyle}" Text="Link" />
+                            <TextBox Style="{StaticResource InputStyle}"
+                                     MinHeight="42"
+                                     Text="{Binding OneNoteLink, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,22,0,0">
+                    <Button Content="Cancel"
+                            Style="{StaticResource DialogButtonStyle}"
+                            Margin="0,0,10,0"
+                            IsCancel="True" />
+                    <Button Content="Save"
+                            Style="{StaticResource DialogButtonStyle}"
+                            Background="#6F8D2F"
+                            Foreground="#FFF4D0"
+                            IsDefault="True"
+                            Click="Save_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
